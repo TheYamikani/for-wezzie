@@ -40,122 +40,7 @@
       width: 100vw;
       height: 100vh;
       display: block;
-      cursor: crosshair;
       background: #000;
-    }
-
-    /* Minimal floating HUD */
-    .hud {
-      position: fixed;
-      left: 20px;
-      right: 20px;
-      bottom: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      pointer-events: none;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-      z-index: 10;
-    }
-
-    .hud.hidden {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      pointer-events: auto;
-      background: var(--surface);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      flex-shrink: 0;
-    }
-
-    .phase-label {
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink);
-      min-width: 112px;
-    }
-
-    .progress-track {
-      width: 64px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.12s linear;
-    }
-
-    button {
-      appearance: none;
-      background: transparent;
-      color: var(--ink);
-      border: 1px solid transparent;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font: inherit;
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-    }
-
-    button:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    button.active {
-      background: rgba(255, 125, 179, 0.18);
-      border-color: rgba(255, 125, 179, 0.45);
-      color: #fff;
-    }
-
-    .divider {
-      width: 1px;
-      height: 14px;
-      background: var(--border);
-    }
-
-    .hint {
-      position: fixed;
-      top: 16px;
-      right: 20px;
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-      z-index: 10;
-    }
-
-    .hint.hidden {
-      opacity: 0;
     }
 
     /* Anniversary poem panel */
@@ -288,29 +173,6 @@
         font-size: 9.5px;
       }
     }
-
-    @media (max-width: 720px) {
-      .hud {
-        left: 12px;
-        right: 12px;
-        bottom: 10px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-      }
-      .hud-group {
-        justify-content: center;
-        border-radius: 14px;
-        padding: 5px 10px;
-        gap: 5px;
-      }
-      .divider {
-        display: none;
-      }
-      .hint {
-        display: none;
-      }
-    }
   </style>
 </head>
 <body>
@@ -342,30 +204,6 @@
     <div class="poem-sign">Happy First Anniversary, Wezzie &middot; Forever Yours</div>
   </section>
 
-  <div class="hint" id="hint">CLICK ANYWHERE · SPACE PAUSE · R REPLAY · P POEM · H HIDE UI</div>
-
-  <div class="hud" id="hud">
-    <div class="hud-group">
-      <span class="status-dot" id="statusDot"></span>
-      <span class="phase-label" id="phaseLabel">01 GROWING</span>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-    </div>
-
-    <div class="hud-group">
-      <button id="btnPlay" title="Play or Pause (Space)">Pause</button>
-      <button id="btnReplay" title="Restart animation (R)">Replay</button>
-      <button id="btnRelease" title="Transform blooms into butterflies now">Butterflies</button>
-      <button id="btnLoop" class="active" title="Toggle auto-loop">Loop</button>
-      <div class="divider"></div>
-      <button id="btnPalette" title="Switch flower colorway">Rose &amp; Ivory</button>
-      <button id="btnDensity" title="Switch ASCII grid resolution">Fine</button>
-      <button id="btnPoem" class="active" title="Show or hide poem (P)">Poem</button>
-      <button id="btnHide" title="Hide controls (H)">Hide</button>
-    </div>
-  </div>
-
   <script>
     (() => {
       const stage = document.getElementById("stage");
@@ -378,22 +216,6 @@
       // Half-res glow canvas for crisp phosphor bloom without per-character shadowBlur lag
       const glowCanvas = document.createElement("canvas");
       const glowCtx = glowCanvas.getContext("2d");
-
-      // UI elements
-      const hud = document.getElementById("hud");
-      const hint = document.getElementById("hint");
-      const phaseLabel = document.getElementById("phaseLabel");
-      const progressFill = document.getElementById("progressFill");
-      const statusDot = document.getElementById("statusDot");
-      const btnPlay = document.getElementById("btnPlay");
-      const btnReplay = document.getElementById("btnReplay");
-      const btnRelease = document.getElementById("btnRelease");
-      const btnLoop = document.getElementById("btnLoop");
-      const btnPalette = document.getElementById("btnPalette");
-      const btnDensity = document.getElementById("btnDensity");
-      const btnPoem = document.getElementById("btnPoem");
-      const btnHide = document.getElementById("btnHide");
-      const poemPanel = document.getElementById("poemPanel");
 
       // ASCII ramp ordered from dark/sparse to bright/dense
       const RAMPS = {
@@ -732,10 +554,10 @@
           };
         }
 
-        // Mobile portrait: place bouquet cleanly between the poem (top) and HUD (bottom)
-        const topFrac = poemVisible ? 0.42 : 0.08;
-        const heightFrac = poemVisible ? 0.45 : 0.77;
-        const s = Math.min((cols / aspect) * 0.92, rows * (heightFrac * 1.18));
+        // Mobile portrait: place bouquet cleanly below the poem with generous height
+        const topFrac = 0.41;
+        const heightFrac = 0.56;
+        const s = Math.min((cols / aspect) * 0.94, rows * (heightFrac * 1.12));
         return {
           aspect,
           scale: s,
@@ -1251,30 +1073,7 @@
         ctx.restore();
       }
 
-      // Update HUD phase indicator
-      function updateHud() {
-        const pal = PALETTES[paletteIdx];
-        statusDot.style.background = pal.accent;
-        statusDot.style.boxShadow = `0 0 10px ${pal.accent}`;
-        progressFill.style.background = pal.accent;
-
-        let label = "01 GROWING";
-        if (simTime < T_BLOOM_START) {
-          label = "01 GROWING";
-        } else if (simTime < T_BLOOM_END) {
-          label = "02 BLOOMING";
-        } else if (simTime < T_HOLD_END) {
-          label = "03 FULL BLOOM";
-        } else if (simTime < T_FLY_END) {
-          label = "04 BUTTERFLIES";
-        } else {
-          label = "05 RESETTING";
-        }
-        phaseLabel.textContent = label;
-        progressFill.style.width = `${Math.min(100, (simTime / T_FADE_END) * 100).toFixed(1)}%`;
-      }
-
-      // Main animation loop
+      // Main animation loop (continuous repeat)
       function tick(ts) {
         if (!lastFrameTs) lastFrameTs = ts;
         const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
@@ -1284,28 +1083,19 @@
         windOffset += (pointer.vx * 0.00045 - windOffset) * Math.min(1, dt * 4);
         pointer.vx *= 0.88;
 
-        if (playing) {
-          simTime += dt;
-          if (simTime >= T_FADE_END) {
-            if (autoLoop) {
-              simTime = 0;
-              extraBlooms = [];
-            } else {
-              simTime = T_HOLD_END - 0.1;
-              playing = false;
-              btnPlay.textContent = "Play";
-            }
-          }
+        simTime += dt;
+        if (simTime >= T_FADE_END) {
+          simTime = 0;
+          extraBlooms = [];
         }
 
         renderGeometry(simTime);
         renderAscii();
-        updateHud();
 
         requestAnimationFrame(tick);
       }
 
-      // Pointer & click interactions
+      // Subtle breeze & tap-to-bloom interactions
       let lastPointerX = 0;
       stage.addEventListener("pointermove", (e) => {
         if (pointer.active) {
@@ -1335,84 +1125,6 @@
           phase: Math.random() * Math.PI * 2
         });
       });
-
-      // Controls
-      btnPlay.addEventListener("click", () => {
-        playing = !playing;
-        btnPlay.textContent = playing ? "Pause" : "Play";
-      });
-
-      btnReplay.addEventListener("click", () => {
-        simTime = 0;
-        extraBlooms = [];
-        playing = true;
-        btnPlay.textContent = "Pause";
-      });
-
-      btnRelease.addEventListener("click", () => {
-        simTime = T_HOLD_END;
-        playing = true;
-        btnPlay.textContent = "Pause";
-      });
-
-      btnLoop.addEventListener("click", () => {
-        autoLoop = !autoLoop;
-        btnLoop.classList.toggle("active", autoLoop);
-      });
-
-      btnPalette.addEventListener("click", () => {
-        paletteIdx = (paletteIdx + 1) % PALETTES.length;
-        btnPalette.textContent = PALETTES[paletteIdx].name;
-      });
-
-      btnDensity.addEventListener("click", () => {
-        densityIdx = (densityIdx + 1) % DENSITIES.length;
-        btnDensity.textContent = DENSITIES[densityIdx].name;
-        resize();
-      });
-
-      function togglePoem() {
-        poemVisible = !poemVisible;
-        poemPanel.classList.toggle("hidden", !poemVisible);
-        btnPoem.classList.toggle("active", poemVisible);
-      }
-
-      btnPoem.addEventListener("click", togglePoem);
-
-      function toggleUi() {
-        uiHidden = !uiHidden;
-        hud.classList.toggle("hidden", uiHidden);
-        hint.classList.toggle("hidden", uiHidden);
-      }
-
-      btnHide.addEventListener("click", toggleUi);
-
-      window.addEventListener("keydown", (e) => {
-        if (e.code === "Space") {
-          e.preventDefault();
-          btnPlay.click();
-        } else if (e.key === "r" || e.key === "R") {
-          btnReplay.click();
-        } else if (e.key === "h" || e.key === "H") {
-          toggleUi();
-        } else if (e.key === "p" || e.key === "P") {
-          togglePoem();
-        } else if (e.key === "b" || e.key === "B") {
-          btnRelease.click();
-        }
-      });
-
-      // Expose a tiny debug hook for automated visual verification (seek to exact timestamp)
-      window.__asciiLilies = {
-        seek(seconds, pause = true) {
-          simTime = seconds;
-          playing = !pause;
-          btnPlay.textContent = playing ? "Pause" : "Play";
-          renderGeometry(simTime);
-          renderAscii();
-          updateHud();
-        }
-      };
 
       requestAnimationFrame(tick);
     })();
